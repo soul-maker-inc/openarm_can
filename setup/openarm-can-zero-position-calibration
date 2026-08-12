@@ -83,7 +83,7 @@ JOINT_SIGN = {
 
 
 def interpolate(openarm, comp, joint_id: JointID, delta_rad,
-                kp=52.0, kd=1.5, torque_assist=0.0, interp_time=2.0):
+                kp=50.0, kd=1.0, torque_assist=0.0, interp_time=2.0):
     """Linear interp: current -> current+delta with MIT control."""
     idx = int(joint_id)
     m = comp.get_motors()[idx]
@@ -110,7 +110,7 @@ def _hit_thresholds(comp, idx):
 
 
 def bump_to_limit(openarm, comp, joint_id,
-                  step_deg=0.2, kp=45.0, kd=1.2, torque_bias=0.0):
+                  step_deg=0.2, kp=45.0, kd=1.0, torque_bias=0.0):
     """Step until mechanical stop. Return traveled delta [rad]."""
     idx = int(joint_id)
     step_rad = np.deg2rad(step_deg)
@@ -350,7 +350,7 @@ def run_calibration(canport: str, arm_side: str, robot_version: str):
         mech_lim = MECH_LIM_V1
 
     # Init
-    openarm = oa.OpenArm(canport, True)
+    openarm = oa.OpenArm(canport, False)
     openarm.init_arm_motors(
         [oa.MotorType.DM8009, oa.MotorType.DM8009, oa.MotorType.DM4340, oa.MotorType.DM4340,
          oa.MotorType.DM4310, oa.MotorType.DM4310, oa.MotorType.DM4310],
@@ -378,8 +378,8 @@ def run_calibration(canport: str, arm_side: str, robot_version: str):
     initial_grip_q = [m.get_position() for m in gm]
 
     arm_params = [oa.MITParam(kp, kd, q, 0.0, 0.0)
-                  for kp, kd, q in zip([300, 300, 150, 150, 40, 40, 30],
-                                       [2.5, 2.5, 2.5, 2.5, 0.8, 0.8, 0.8],
+                  for kp, kd, q in zip([100, 50, 50, 30, 30, 30, 30],
+                                       [2.75, 2.5, 1.5, 1.0, 1.0, 1.0, 1.0],
                                        initial_arm_q)]
     grip_params = [oa.MITParam(10.0, 0.9, initial_grip_q[0], 0.0, 0.0)]
     arm.mit_control_all(arm_params)

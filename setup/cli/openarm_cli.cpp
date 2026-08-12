@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
 
     static int cc_bitrate = 1000000;
     static int cc_dbitrate = 5000000;
-    static bool cc_fd_mode = true;
+    static bool cc_fd_mode = false;
     static std::string cc_sample_point = "0.75";
     static std::string cc_dsample_point = "0.75";
     static std::string cc_dsjw = "2";
